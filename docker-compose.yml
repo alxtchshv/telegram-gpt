@@ -1,0 +1,25 @@
+services:
+  bot:
+    build: .
+    user: "${BOT_UID:-10001}:${BOT_GID:-10001}"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=192m,mode=1777,noexec,nosuid,nodev
+    volumes:
+      - ${BOT_DATA:-./data}:/home/bot/.config/telegram-gpt
+    mem_limit: 1g
+    pids_limit: 80
+    healthcheck:
+      test: ["CMD", "bot", "health"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
